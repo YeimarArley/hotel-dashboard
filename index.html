@@ -1,0 +1,756 @@
+hut lo <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel Dashboard - Gestión de Habitaciones</title>
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #121212;
+      color: #fff;
+    }
+
+    /* Layout containers */
+    .dashboard {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Main content area with padding */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #161616;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.7);
+      overflow-y: auto;
+      padding: 20px 40px 80px 40px; /* bottom padding for nav */
+    }
+
+    /* Header in main content */
+    .header {
+      border-bottom: 2px solid #ff6600;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header h1 {
+      color: #ff6600;
+      font-weight: 900;
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Form for adding rooms */
+    .add-room-form {
+      max-width: 720px;
+      margin: 0 auto 40px auto;
+      border: 2px solid #ff6600;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .add-room-form legend {
+      color: #ff6600;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      display: block;
+      text-align: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      color: #ff6600;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background-color: #1e1e1e;
+      color: #fff;
+      font-size: 1rem;
+      width: 100%;
+      box-shadow: inset 2px 2px 6px #141414, inset -2px -2px 6px #282828;
+      transition: border 0.3s ease;
+    }
+    .form-group input[type="text"]:focus,
+    .form-group input[type="number"]:focus {
+      border: 2px solid #ff6600;
+      box-shadow: 0 0 8px #ff6600;
+    }
+
+    .add-room-form button {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 16px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      border: none;
+      background-color: #ff6600;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(255, 102, 0, 0.6);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .add-room-form button:hover,
+    .add-room-form button:focus-visible {
+      background-color: #e65500;
+      box-shadow: 0 0 14px 4px #e65500;
+      outline: none;
+    }
+
+    /* Room cards grid */
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding-bottom: 24px;
+    }
+
+    /* Room card styling */
+    .room-card {
+      background: linear-gradient(145deg, #1d1d1d, #272727);
+      border-radius: 16px;
+      box-shadow:
+        0 4px 8px rgba(255, 102, 0, 0.3),
+        0 8px 24px rgba(255, 102, 0, 0.2);
+      padding: 28px 24px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      user-select: none;
+      transition: box-shadow 0.4s ease, transform 0.3s ease;
+      outline: none;
+      min-height: 180px;
+      justify-content: flex-start;
+    }
+    .room-card:hover,
+    .room-card:focus {
+      box-shadow:
+        0 6px 16px rgba(255, 102, 0, 0.45),
+        0 10px 30px rgba(255, 102, 0, 0.4);
+      transform: translateY(-5px);
+    }
+
+    .room-title {
+      font-weight: 900;
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+      color: #ff6600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-bottom: 3px solid #ff6600;
+      padding-bottom: 6px;
+    }
+    .room-info {
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      color: #ddd;
+      background: rgba(255, 102, 0, 0.12);
+      padding: 8px 12px;
+      border-radius: 10px;
+      max-width: fit-content;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: text;
+      box-shadow:
+        inset 0 0 6px rgba(0, 0, 0, 0.25);
+    }
+    .room-info strong {
+      color: #ff6600;
+    }
+
+    .room-status {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: auto;
+      padding: 10px 20px;
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      user-select: none;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .available {
+      background-color: #4caf50;
+      box-shadow:
+        0 0 14px #4caf50;
+    }
+    .reserved {
+      background-color: #f4b400;
+      box-shadow:
+        0 0 14px #f4b400;
+      color: #000;
+    }
+    .occupied {
+      background-color: #f44336;
+      box-shadow:
+        0 0 18px #f44336,
+        0 2px 12px #f44336;
+    }
+
+    /* Bottom navigation bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 72px;
+      background-color: #222;
+      box-shadow: none;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+      z-index: 2000;
+      user-select: none;
+      border-top: 3px solid #ff6600;
+      backdrop-filter: saturate(200%) blur(12px);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #bbb;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 16px;
+      transition: color 0.3s ease, transform 0.15s ease;
+      outline: none;
+      min-width: 90px;
+      border-radius: 12px;
+      user-select: none;
+      box-shadow: none;
+      text-shadow: none;
+      letter-spacing: 0.8px;
+    }
+
+    .nav-btn svg, .nav-btn span {
+      pointer-events: none;
+      font-size: 1.4rem;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover,
+    .nav-btn:focus-visible {
+      color: #ff6600;
+      outline: none;
+      box-shadow: none;
+      transform: translateY(0) scale(1);
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid #ff6600;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .bottom-nav {
+        height: 68px;
+        border-top: 2px solid #ff6600;
+      }
+      .nav-btn {
+        min-width: 70px;
+        font-size: 0.9rem;
+        padding: 6px 10px;
+        gap: 2px;
+      }
+      .nav-btn svg {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .main-content {
+        padding: 20px 16px 90px 16px;
+      }
+      .nav-btn {
+        min-width: 56px;
+        font-size: 0.85rem;
+        padding: 6px 6px;
+        gap: 0;
+      }
+      .nav-btn span {
+        display: none;
+      }
+    }
+
+    /* General responsive improvements */
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .room-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding-bottom: 40px;
+      }
+      .add-room-form {
+        padding: 10px 16px;
+        margin-bottom: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard" role="application">
+
+    <main class="main-content" tabindex="-1">
+      <header class="header">
+        <h1>Gestión de Habitaciones</h1>
+      </header>
+
+      <section id="dashboardSection">
+
+        <section class="status-counters" aria-label="Contadores de estado de habitaciones" style="display: flex; gap: 32px; margin-bottom: 24px; justify-content: center;">
+          <div class="counter available" aria-live="polite" style="background-color: #4caf50; padding: 16px 24px; border-radius: 12px; min-width: 160px; text-align: center; box-shadow: 0 0 14px #4caf50;">
+            <div style="font-weight: 700; font-size: 2rem; margin-bottom: 6px;" id="availableCount">0</div>
+            <div style="font-weight: 600;">Habitaciones Disponibles</div>
+          </div>
+          <div class="counter reserved" aria-live="polite" style="background-color: #f4b400; padding: 16px 24px; border-radius: 12px; min-width: 160px; text-align: center; box-shadow: 0 0 14px #f4b400; color: #000;">
+            <div style="font-weight: 700; font-size: 2rem; margin-bottom: 6px;" id="reservedCount">0</div>
+            <div style="font-weight: 600;">Habitaciones Reservadas</div>
+          </div>
+          <div class="counter occupied" aria-live="polite" style="background-color: #f44336; padding: 16px 24px; border-radius: 12px; min-width: 160px; text-align: center; box-shadow: 0 0 18px #f44336;">
+            <div style="font-weight: 700; font-size: 2rem; margin-bottom: 6px;" id="occupiedCount">0</div>
+            <div style="font-weight: 600;">Habitaciones Ocupadas</div>
+          </div>
+        </section>
+
+        <section class="room-grid" id="roomGrid" aria-live="polite" aria-label="Sección de habitaciones">
+          <!-- Room cards go here -->
+        </section>
+      </section>
+
+      <section id="addRoomSection" style="display:none;">
+        <form class="add-room-form" aria-label="Agregar habitación nueva" role="form">
+          <legend>Agregar Habitación</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="roomNameInput">Nombre de la habitación</label>
+              <input type="text" id="roomNameInput" placeholder="Nombre de la habitación" aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label for="bedsInput">Número de camas</label>
+              <input type="number" id="bedsInput" placeholder="Número de camas" min="1" max="10" aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label for="capacityInput">Capacidad (personas)</label>
+              <input type="number" id="capacityInput" placeholder="Capacidad (personas)" min="1" max="20" aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label for="personInChargeInput">Nombre del Encargado</label>
+              <input type="text" id="personInChargeInput" placeholder="Nombre del encargado" aria-required="false" />
+            </div>
+          </div>
+          <button type="button" id="addRoomBtn">Agregar</button>
+        </form>
+      </section>
+
+      <section id="settingsSection" style="display:none; padding: 40px; text-align: center; color: #ff6600;" aria-label="Configuración">
+        <h2>Configuración (Próximamente)</h2>
+        <p>Esta sección está en construcción.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" role="navigation" aria-label="Menú principal">
+      <button class="nav-btn active" aria-current="page" aria-label="Dashboard" data-target="dashboardSection">
+        🏠<br/>Dashboard
+      </button>
+      <button class="nav-btn" aria-label="Agregar Habitación" data-target="addRoomSection">
+        ➕<br/>Agregar Habitación
+      </button>
+      <button class="nav-btn" aria-label="Configuración" data-target="settingsSection">
+        ⚙️<br/>Configuración
+      </button>
+    </nav>
+  </div>
+
+  <script>
+window.addEventListener('DOMContentLoaded', () => {
+    // Elements references
+    const roomGrid = document.getElementById('roomGrid');
+    const addRoomBtn = document.getElementById('addRoomBtn');
+    const roomNameInput = document.getElementById('roomNameInput');
+    const bedsInput = document.getElementById('bedsInput');
+    const capacityInput = document.getElementById('capacityInput');
+    const personInChargeInput = document.getElementById('personInChargeInput');
+
+    const dashboardSection = document.getElementById('dashboardSection');
+    const addRoomSection = document.getElementById('addRoomSection');
+    const settingsSection = document.getElementById('settingsSection');
+    const navButtons = document.querySelectorAll('.nav-btn');
+
+    // Additional ARIA Live Region for status messages (for accessibility feedback)
+    const statusLiveRegion = document.createElement('div');
+    statusLiveRegion.setAttribute('aria-live', 'polite');
+    statusLiveRegion.setAttribute('aria-atomic', 'true');
+    statusLiveRegion.style.position = 'absolute';
+    statusLiveRegion.style.width = '1px';
+    statusLiveRegion.style.height = '1px';
+    statusLiveRegion.style.margin = '-1px';
+    statusLiveRegion.style.border = '0';
+    statusLiveRegion.style.padding = '0';
+    statusLiveRegion.style.overflow = 'hidden';
+    document.body.appendChild(statusLiveRegion);
+
+    // Navigation button logic: show relevant section, update active button and aria-current attribute
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach(b => {
+          b.classList.remove('active');
+          b.removeAttribute('aria-current');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-current', 'page');
+
+        const targetId = btn.getAttribute('data-target');
+
+        // Show/hide sections
+        if (targetId === 'dashboardSection') {
+          dashboardSection.style.display = 'block';
+          addRoomSection.style.display = 'none';
+          settingsSection.style.display = 'none';
+        } else if (targetId === 'addRoomSection') {
+          dashboardSection.style.display = 'none';
+          addRoomSection.style.display = 'block';
+          settingsSection.style.display = 'none';
+          roomNameInput.focus(); // Focus first input when opening add room
+        } else if (targetId === 'settingsSection') {
+          dashboardSection.style.display = 'none';
+          addRoomSection.style.display = 'none';
+          settingsSection.style.display = 'block';
+          // Focus on reset button in settings section if exists
+          const resetBtn = settingsSection.querySelector('button');
+          if (resetBtn) resetBtn.focus();
+        } else {
+          dashboardSection.style.display = 'none';
+          addRoomSection.style.display = 'none';
+          settingsSection.style.display = 'none';
+        }
+      });
+    });
+
+    // Validate inputs
+    function validateInputs(name, beds, capacity) {
+      if (!name) {
+        alert('Por favor, ingrese un nombre válido para la habitación.');
+        roomNameInput.focus();
+        return false;
+      }
+      if (!beds || beds < 1) {
+        alert('Por favor, ingrese un número válido de camas (mínimo 1).');
+        bedsInput.focus();
+        return false;
+      }
+      if (!capacity || capacity < 1) {
+        alert('Por favor, ingrese una capacidad válida de personas (mínimo 1).');
+        capacityInput.focus();
+        return false;
+      }
+      if (beds > 10) {
+        alert('El número máximo de camas permitido es 10.');
+        bedsInput.focus();
+        return false;
+      }
+      if (capacity > 20) {
+        alert('La capacidad máxima permitida es 20 personas.');
+        capacityInput.focus();
+        return false;
+      }
+      if (capacity < beds) {
+        alert('La capacidad no puede ser menor que el número de camas.');
+        capacityInput.focus();
+        return false;
+      }
+      return true;
+    }
+
+    // Function to save rooms array to localStorage
+    function saveRoomsToStorage(rooms) {
+      localStorage.setItem('rooms', JSON.stringify(rooms));
+    }
+
+    // Function to load rooms array from localStorage
+    function loadRoomsFromStorage() {
+      const data = localStorage.getItem('rooms');
+      return data ? JSON.parse(data) : null;
+    }
+
+    // Convert DOM cards to rooms array
+    function getRoomsFromDOM() {
+      const cards = roomGrid.querySelectorAll('.room-card');
+      const rooms = [];
+      cards.forEach(card => {
+        rooms.push({
+          name: card.querySelector('.room-title').textContent,
+          beds: parseInt(card.querySelectorAll('.room-info')[0].textContent.replace('Camas: ', ''), 10),
+          capacity: parseInt(card.querySelectorAll('.room-info')[1].textContent.replace(/Capacidad: | persona?s?/g, ''), 10),
+          personInCharge: card.querySelectorAll('.room-info')[2].textContent.replace('Encargado: ', ''),
+          status: card.classList.contains('available') ? 'available' :
+                  card.classList.contains('reserved') ? 'reserved' : 'occupied'
+        });
+      });
+      return rooms;
+    }
+
+    // Update counters
+    function updateCounters() {
+      let availableCount = 0;
+      let reservedCount = 0;
+      let occupiedCount = 0;
+
+      const cards = roomGrid.querySelectorAll('.room-card');
+      cards.forEach(card => {
+        if (card.classList.contains('available')) {
+          availableCount++;
+        } else if (card.classList.contains('reserved')) {
+          reservedCount++;
+        } else if (card.classList.contains('occupied')) {
+          occupiedCount++;
+        }
+      });
+
+      document.getElementById('availableCount').textContent = availableCount;
+      document.getElementById('reservedCount').textContent = reservedCount;
+      document.getElementById('occupiedCount').textContent = occupiedCount;
+    }
+
+    // Create a single room card element
+    function createRoomCard(name, beds, capacity, personInCharge, status = 'available') {
+      const card = document.createElement('article');
+      card.className = 'room-card ' + status;
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+
+      // Set aria-pressed attribute and label based on status
+      let ariaPressed = 'false';
+      let statusText = 'Disponible';
+      if (status === 'reserved') {
+        ariaPressed = 'mixed';
+        statusText = 'Reservada';
+      } else if (status === 'occupied') {
+        ariaPressed = 'true';
+        statusText = 'Ocupada';
+      }
+      card.setAttribute('aria-pressed', ariaPressed);
+      card.setAttribute('aria-label', name + ', camas: ' + beds + ', capacidad para ' + capacity + ' persona' + (capacity > 1 ? 's' : '') + '. Encargado: ' + (personInCharge || 'No asignado') + '. Estado: ' + statusText);
+
+      const title = document.createElement('h2');
+      title.className = 'room-title';
+      title.textContent = name;
+
+      const bedsInfo = document.createElement('p');
+      bedsInfo.className = 'room-info';
+      bedsInfo.innerHTML = '<strong>Camas:</strong> ' + beds;
+
+      const capacityInfo = document.createElement('p');
+      capacityInfo.className = 'room-info';
+      capacityInfo.innerHTML = '<strong>Capacidad:</strong> ' + capacity + ' persona' + (capacity > 1 ? 's' : '');
+
+      const personInChargeInfo = document.createElement('p');
+      personInChargeInfo.className = 'room-info';
+      personInChargeInfo.innerHTML = '<strong>Encargado:</strong> ' + (personInCharge || 'No asignado');
+
+      const statusDiv = document.createElement('div');
+      statusDiv.className = 'room-status ' + status;
+      statusDiv.textContent = statusText;
+
+      card.appendChild(title);
+      card.appendChild(bedsInfo);
+      card.appendChild(capacityInfo);
+      card.appendChild(personInChargeInfo);
+      card.appendChild(statusDiv);
+
+      // Toggle status through available -> reserved -> occupied -> available
+      function toggleStatus() {
+        if (card.classList.contains('available')) {
+          card.classList.replace('available', 'reserved');
+          statusDiv.classList.replace('available', 'reserved');
+          statusDiv.textContent = 'Reservada';
+          card.setAttribute('aria-pressed', 'mixed');
+          card.setAttribute('aria-label', name + ', camas: ' + beds + ', capacidad para ' + capacity + ' persona' + (capacity > 1 ? 's' : '') + '. Encargado: ' + (personInCharge || 'No asignado') + '. Estado: Reservada');
+        } else if (card.classList.contains('reserved')) {
+          card.classList.replace('reserved', 'occupied');
+          statusDiv.classList.replace('reserved', 'occupied');
+          statusDiv.textContent = 'Ocupada';
+          card.setAttribute('aria-pressed', 'true');
+          card.setAttribute('aria-label', name + ', camas: ' + beds + ', capacidad para ' + capacity + ' persona' + (capacity > 1 ? 's' : '') + '. Encargado: ' + (personInCharge || 'No asignado') + '. Estado: Ocupada');
+        } else if (card.classList.contains('occupied')) {
+          card.classList.replace('occupied', 'available');
+          statusDiv.classList.replace('occupied', 'available');
+          statusDiv.textContent = 'Disponible';
+          card.setAttribute('aria-pressed', 'false');
+          card.setAttribute('aria-label', name + ', camas: ' + beds + ', capacidad para ' + capacity + ' persona' + (capacity > 1 ? 's' : '') + '. Encargado: ' + (personInCharge || 'No asignado') + '. Estado: Disponible');
+        }
+        updateCounters();
+        saveCurrentRooms();
+      }
+
+      card.addEventListener('click', toggleStatus);
+      card.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleStatus();
+        }
+      });
+
+      return card;
+    }
+
+    // Add new room
+    addRoomBtn.addEventListener('click', () => {
+      const name = roomNameInput.value.trim();
+      const beds = parseInt(bedsInput.value, 10);
+      const capacity = parseInt(capacityInput.value, 10);
+      const personInCharge = personInChargeInput.value.trim();
+
+      if (!validateInputs(name, beds, capacity)) {
+        return;
+      }
+
+      const roomCard = createRoomCard(name, beds, capacity, personInCharge);
+      roomGrid.appendChild(roomCard);
+      updateCounters();
+      saveCurrentRooms();
+
+      // Clear inputs & focus
+      roomNameInput.value = '';
+      bedsInput.value = '';
+      capacityInput.value = '';
+      personInChargeInput.value = '';
+      roomNameInput.focus();
+    });
+
+    // Add room on Enter from inputs
+    [roomNameInput, bedsInput, capacityInput, personInChargeInput].forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          addRoomBtn.click();
+        }
+      });
+    });
+
+    // Load rooms from localStorage or use initial rooms
+    function loadRooms() {
+      const storedRooms = loadRoomsFromStorage();
+      if (storedRooms && storedRooms.length) {
+        storedRooms.forEach(r => {
+          const card = createRoomCard(r.name, r.beds, r.capacity, r.personInCharge, r.status);
+          roomGrid.appendChild(card);
+        });
+      } else {
+        initialRooms.forEach(({ name, beds, capacity, personInCharge }) => {
+          const card = createRoomCard(name, beds, capacity, personInCharge);
+          roomGrid.appendChild(card);
+        });
+      }
+      updateCounters();
+    }
+
+    // Save current DOM room state to localStorage
+    function saveCurrentRooms() {
+      const rooms = getRoomsFromDOM();
+      saveRoomsToStorage(rooms);
+    }
+
+    // Reset button logic - clears all rooms and storage
+    function resetDashboard() {
+      if (confirm('¿Está seguro de que desea reiniciar el dashboard? Esto eliminará todas las habitaciones.')) {
+        localStorage.removeItem('rooms');
+        roomGrid.innerHTML = '';
+        loadRooms();
+      }
+    }
+
+    // Initialize initialRooms
+    const initialRooms = [
+      { name: 'Sección A', beds: 2, capacity: 4, personInCharge: 'Juan Pérez', status: 'available' },
+      { name: 'Habitación 101', beds: 1, capacity: 2, personInCharge: 'Ana Gómez', status: 'available' },
+      { name: 'Habitación 102', beds: 3, capacity: 6, personInCharge: 'Carlos Ruiz', status: 'available' }
+    ];
+
+    // Add Reset button to settings section dynamically
+    const settingsSectionContent = document.createElement('div');
+    settingsSectionContent.style.marginTop = '20px';
+    const resetButton = document.createElement('button');
+    resetButton.textContent = 'Reiniciar Dashboard';
+    resetButton.style.padding = '12px 24px';
+    resetButton.style.fontSize = '1.1rem';
+    resetButton.style.borderRadius = '8px';
+    resetButton.style.border = 'none';
+    resetButton.style.backgroundColor = '#ff6600';
+    resetButton.style.color = '#fff';
+    resetButton.style.cursor = 'pointer';
+    resetButton.style.boxShadow = '0 5px 12px rgba(255, 102, 0, 0.6)';
+    resetButton.addEventListener('click', resetDashboard);
+    resetButton.addEventListener('mouseover', () => {
+      resetButton.style.backgroundColor = '#e65500';
+      resetButton.style.boxShadow = '0 0 14px 4px #e65500';
+    });
+    resetButton.addEventListener('mouseout', () => {
+      resetButton.style.backgroundColor = '#ff6600';
+      resetButton.style.boxShadow = '0 5px 12px rgba(255, 102, 0, 0.6)';
+    });
+
+    settingsSection.appendChild(settingsSectionContent);
+    settingsSectionContent.appendChild(resetButton);
+
+    // Load rooms on page load
+    loadRooms();
+});
+  </script>
+</body>
+</html>
